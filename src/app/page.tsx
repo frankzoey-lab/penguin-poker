@@ -107,9 +107,9 @@ export default function LobbyPage() {
           >
             ?
           </button>
-          <div className="text-6xl mb-3">🪳</div>
-          <h1 className="text-3xl font-bold text-accent">바퀴벌레 포커</h1>
-          <p className="text-foreground/50 text-sm mt-1">Cockroach Poker Online</p>
+          <div className="text-6xl mb-3">🐧</div>
+          <h1 className="text-3xl font-bold text-accent">펭귄 포커</h1>
+
         </div>
 
         {step === 'name' && (

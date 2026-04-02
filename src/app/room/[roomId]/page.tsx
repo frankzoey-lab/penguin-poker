@@ -137,7 +137,7 @@ export default function RoomPage({
     return (
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="text-4xl animate-spin">🪳</div>
+          <div className="text-4xl animate-spin">🐧</div>
           <p className="text-foreground/60">방에 접속 중...</p>
         </div>
       </div>
@@ -163,7 +163,7 @@ export default function RoomPage({
             >
               ?
             </button>
-            <h1 className="text-3xl font-bold text-accent">🪳 대기실</h1>
+            <h1 className="text-3xl font-bold text-accent">🐧 대기실</h1>
             <p className="text-foreground/60 mt-2">
               방 코드:{' '}
               <span className="font-mono font-bold text-foreground text-xl tracking-widest">
@@ -255,7 +255,7 @@ export default function RoomPage({
 
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-sm font-bold text-accent">🪳 {gameState.roomId}</h1>
+        <h1 className="text-sm font-bold text-accent">🐧 {gameState.roomId}</h1>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowRules(true)}

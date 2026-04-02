@@ -18,7 +18,7 @@ export default function RulesModal({ onClose }: RulesModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">🪳 바퀴벌레 포커 룰</h2>
+          <h2 className="text-xl font-bold">🐧 펭귄 포커 룰</h2>
           <button
             onClick={onClose}
             className="text-foreground/40 hover:text-foreground text-2xl leading-none cursor-pointer"

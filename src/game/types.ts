@@ -1,29 +1,29 @@
 export const CREATURE_TYPES = [
-  'cockroach', 'bat', 'fly', 'toad', 'rat', 'scorpion', 'stinkbug', 'spider',
+  'cat', 'dog', 'rabbit', 'fox', 'bear', 'penguin', 'duck', 'frog',
 ] as const;
 
 export type CreatureType = (typeof CREATURE_TYPES)[number];
 
 export const CREATURE_LABELS: Record<CreatureType, string> = {
-  cockroach: '바퀴벌레',
-  bat: '박쥐',
-  fly: '파리',
-  toad: '두꺼비',
-  rat: '쥐',
-  scorpion: '전갈',
-  stinkbug: '노린재',
-  spider: '거미',
+  cat: '고양이',
+  dog: '강아지',
+  rabbit: '토끼',
+  fox: '여우',
+  bear: '곰',
+  penguin: '펭귄',
+  duck: '오리',
+  frog: '개구리',
 };
 
 export const CREATURE_EMOJIS: Record<CreatureType, string> = {
-  cockroach: '🪳',
-  bat: '🦇',
-  fly: '🪰',
-  toad: '🐸',
-  rat: '🐀',
-  scorpion: '🦂',
-  stinkbug: '🐛',
-  spider: '🕷️',
+  cat: '🐱',
+  dog: '🐶',
+  rabbit: '🐰',
+  fox: '🦊',
+  bear: '🐻',
+  penguin: '🐧',
+  duck: '🦆',
+  frog: '🐸',
 };
 
 export const CARDS_PER_TYPE = 8;

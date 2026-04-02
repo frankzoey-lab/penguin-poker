@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🐧 펭귄 포커
 
-## Getting Started
+같은 네트워크(LAN/WiFi)에서 2~6명이 함께 즐기는 블러핑 카드 게임.
 
-First, run the development server:
+---
+
+## 시작 방법
+
+### 의존성 설치
+
+```bash
+npm install
+```
+
+### 개발 서버 실행
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+서버가 시작되면 터미널에 접속 주소가 출력됩니다:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+> Local:   http://localhost:3000
+> Network: http://192.168.x.x:3000   ← 같은 WiFi의 다른 기기에서 이 주소로 접속
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 플레이 방법
 
-To learn more about Next.js, take a look at the following resources:
+1. 한 명이 **방 만들기**를 눌러 6자리 방 코드를 생성합니다.
+2. 나머지 플레이어는 같은 주소에 접속 후 방 코드를 입력해 **참가**합니다.
+3. 방장이 **게임 시작** 버튼을 누르면 게임이 시작됩니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 게임 룰
 
-## Deploy on Vercel
+### 카드 구성
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+총 64장 — 8종류(고양이, 강아지, 토끼, 여우, 곰, 펭귄, 오리, 개구리) × 각 8장
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 진행 방법
+
+1. **내 턴**에 손패에서 카드 1장을 선택합니다.
+2. 보낼 **상대**를 선택합니다.
+3. 카드를 뒤집어 보내며 **"이건 ○○이다!"** 라고 주장합니다. 진실이어도 거짓이어도 됩니다.
+4. 받는 사람은 다음 중 하나를 선택합니다:
+   - **맞다** — 주장이 사실이면 *보낸 사람*이, 거짓이면 *나*가 카드를 앞면으로 가져감
+   - **거짓이다** — 주장이 거짓이면 *보낸 사람*이, 사실이면 *나*가 카드를 앞면으로 가져감
+   - **몰래 보고 넘기기** — 카드를 몰래 확인한 후 새로운 주장을 달아 다른 플레이어에게 넘김 (이미 본 사람이나 원래 보낸 사람에게는 불가)
+
+5. 카드를 앞면으로 받은 사람이 **다음 턴의 공격자**가 됩니다.
+
+### 패배 조건
+
+- 같은 종류 카드가 앞면으로 **4장** 쌓이면 즉시 패배
+- 8종류를 **1장씩** 모두 모으면 패배
+- 자기 턴에 **손패가 0장**이면 패배
+
+### 주의
+
+- 게임 중 접속이 끊기면 방이 즉시 해체됩니다.
+
+---
+
+## 기술 스택
+
+- **Next.js** (App Router) + **TypeScript**
+- **Socket.IO** — 실시간 멀티플레이어
+- **Tailwind CSS** — 스타일
+- **Zustand** — 클라이언트 상태 관리

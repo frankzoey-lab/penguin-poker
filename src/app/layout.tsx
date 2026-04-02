@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "바퀴벌레 포커",
+  title: "펭귄 포커",
   description: "Cockroach Poker - 온라인 멀티플레이어 블러핑 카드 게임",
 };
 
