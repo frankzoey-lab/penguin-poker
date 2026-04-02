@@ -21,6 +21,9 @@ import PassCardModal from '@/components/PassCardModal';
 import ClaimModal from '@/components/ClaimModal';
 import ResolveModal from '@/components/ResolveModal';
 import CreatureIcon from '@/components/CreatureIcon';
+import dynamic from 'next/dynamic';
+
+const GameScene3D = dynamic(() => import('@/components/3d/GameScene3D'), { ssr: false });
 
 // 내 턴 3단계 진행 상태
 type OfferStep = 'target' | 'card' | 'claim' | null;
@@ -104,6 +107,7 @@ export default function RoomPage({
 
   const handleSelectTarget = useCallback((playerId: string) => {
     setSelectedTargetId(playerId);
+    setSelectedCardId(null);
     setOfferStep('card');
   }, []);
 
@@ -243,7 +247,124 @@ export default function RoomPage({
 
 
   return (
-    <div className="flex-1 flex flex-col p-3 gap-3 max-w-2xl mx-auto w-full">
+    <div className="flex-1 flex flex-col relative">
+      {/* 3D 게임 테이블 */}
+      <GameScene3D
+        gameState={gameState}
+        myId={myId}
+        isMyTurn={isMyTurn}
+        offerStep={offerStep}
+        selectedTargetId={selectedTargetId}
+        selectedCardId={selectedCardId}
+        onSelectTarget={handleSelectTarget}
+        onSelectCard={handleSelectCard}
+      />
+
+      {/* 내 차례 / 카드 왔어요 배너 */}
+      {isMyTurn && (
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 pointer-events-none animate-bounce">
+          <div className="bg-warning/90 text-black font-black text-lg px-6 py-2 rounded-full shadow-lg shadow-warning/30 flex items-center gap-2">
+            🎯 내 차례!
+          </div>
+        </div>
+      )}
+      {amTarget && !isMyTurn && (
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 pointer-events-none animate-bounce">
+          <div className="bg-accent/90 text-white font-black text-lg px-6 py-2 rounded-full shadow-lg shadow-accent/30 flex items-center gap-2">
+            📩 카드가 왔어요!
+          </div>
+        </div>
+      )}
+
+      {/* HUD 오버레이 */}
+      <div className="absolute top-3 left-3 right-3 z-10 pointer-events-none">
+        <div className="flex items-center justify-between pointer-events-auto">
+          <h1 className="text-sm font-bold text-accent drop-shadow">🐧 {gameState.roomId}</h1>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowRules(true)}
+              className="w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 text-foreground/70 hover:text-foreground text-xs font-bold transition cursor-pointer"
+            >
+              ?
+            </button>
+            <StatusBadge phase={gameState.phase} isMyTurn={isMyTurn} amTarget={amTarget} />
+          </div>
+        </div>
+
+        {/* 단계 표시 */}
+        {isMyTurn && (
+          <div className="flex items-center gap-2 text-xs mt-2 pointer-events-auto">
+            {(['target', 'card', 'claim'] as const).map((step, i) => {
+              const labels = ['① 상대 선택', '② 카드 선택', '③ 주장 선택'];
+              const done = (
+                (step === 'target' && selectedTargetId) ||
+                (step === 'card' && selectedCardId !== null) ||
+                false
+              );
+              const active = offerStep === step;
+              return (
+                <span
+                  key={step}
+                  className={`px-2 py-1 rounded-full transition ${
+                    active
+                      ? 'bg-warning text-black font-bold'
+                      : done
+                      ? 'bg-success/30 text-success'
+                      : 'bg-black/40 text-foreground/40'
+                  }`}
+                >
+                  {labels[i]}
+                </span>
+              );
+            })}
+            {selectedTargetId && offerStep !== 'target' && (
+              <button
+                onClick={() => { setOfferStep('target'); setSelectedTargetId(null); setSelectedCardId(null); }}
+                className="text-foreground/40 hover:text-foreground/70 ml-auto cursor-pointer"
+              >
+                처음부터
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Step 안내 메시지 */}
+        {isMyTurn && offerStep === 'target' && (
+          <p className="text-center text-warning text-sm font-bold animate-pulse mt-2 drop-shadow">
+            👆 카드를 보낼 상대를 선택하세요
+          </p>
+        )}
+        {isMyTurn && offerStep === 'card' && (
+          <p className="text-center text-warning text-sm font-bold animate-pulse mt-2 drop-shadow">
+            🃏 보낼 카드를 선택하세요
+          </p>
+        )}
+      </div>
+
+      {/* 게임 로그 (좌측 중앙 — 테이블 레벨) */}
+      <div className="absolute top-1/3 left-3 z-10 pointer-events-auto max-w-xs">
+        <GameLog logs={logs} players={gameState.players} />
+      </div>
+
+      {/* 오퍼 정보 (관전 시, 우하단) */}
+      {offer && !amTarget && !isMyTurn && (
+        <div className="absolute bottom-3 right-3 z-10 bg-black/60 rounded-xl p-3 text-center max-w-xs">
+          <p className="text-xs text-foreground/70">
+            <span className="font-bold text-foreground">
+              {gameState.players.find((p) => p.id === offer.currentSenderId)?.name}
+            </span>
+            {' → '}
+            <span className="font-bold text-foreground">
+              {gameState.players.find((p) => p.id === offer.targetPlayerId)?.name}
+            </span>
+          </p>
+          <p className="text-sm mt-1">
+            &ldquo;{CREATURE_LABELS[offer.claim]}이다!&rdquo;
+          </p>
+        </div>
+      )}
+
+      {/* HTML 모달들 (3D 위에 오버레이) */}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
       {resolveResult && (
         <ResolveModal
@@ -252,89 +373,6 @@ export default function RoomPage({
           onClose={() => setResolveResult(null)}
         />
       )}
-
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-sm font-bold text-accent">🐧 {gameState.roomId}</h1>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowRules(true)}
-            className="w-7 h-7 rounded-full bg-foreground/10 hover:bg-foreground/20 text-foreground/50 hover:text-foreground text-xs font-bold transition cursor-pointer"
-          >
-            ?
-          </button>
-          <StatusBadge phase={gameState.phase} isMyTurn={isMyTurn} amTarget={amTarget} />
-        </div>
-      </div>
-
-      {/* 단계 표시 (내 턴일 때) */}
-      {isMyTurn && (
-        <div className="flex items-center gap-2 text-xs">
-          {(['target', 'card', 'claim'] as const).map((step, i) => {
-            const labels = ['① 상대 선택', '② 카드 선택', '③ 주장 선택'];
-            const done = (
-              (step === 'target' && selectedTargetId) ||
-              (step === 'card' && selectedCardId !== null) ||
-              false
-            );
-            const active = offerStep === step;
-            return (
-              <span
-                key={step}
-                className={`px-2 py-1 rounded-full transition ${
-                  active
-                    ? 'bg-warning text-black font-bold'
-                    : done
-                    ? 'bg-success/30 text-success'
-                    : 'bg-foreground/10 text-foreground/30'
-                }`}
-              >
-                {labels[i]}
-              </span>
-            );
-          })}
-          {selectedTargetId && offerStep !== 'target' && (
-            <button
-              onClick={() => { setOfferStep('target'); setSelectedTargetId(null); setSelectedCardId(null); }}
-              className="text-foreground/30 hover:text-foreground/60 ml-auto cursor-pointer"
-            >
-              처음부터
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* 모든 플레이어 (나 포함) */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {gameState.players.map((p, i) => (
-          <PlayerArea
-            key={p.id}
-            player={p}
-            isActive={p.id === gameState.activePlayerId}
-            isTarget={
-              offerStep === 'target' && isMyTurn
-                ? p.id === selectedTargetId
-                : p.id === offer?.targetPlayerId
-            }
-            isMe={p.id === myId}
-            color={getPlayerColor(i)}
-            onClick={
-              isMyTurn && offerStep === 'target' && p.id !== myId && p.connected
-                ? () => handleSelectTarget(p.id)
-                : undefined
-            }
-          />
-        ))}
-      </div>
-
-      {/* Step 1 안내 */}
-      {isMyTurn && offerStep === 'target' && (
-        <p className="text-center text-warning text-sm font-bold animate-pulse">
-          👆 카드를 보낼 상대를 선택하세요
-        </p>
-      )}
-
-      {/* Step 3: 주장 선택 모달 */}
       {isMyTurn && offerStep === 'claim' && selectedCardId !== null && (() => {
         const card = gameState.myHand.find(c => c.id === selectedCardId);
         if (!card) return null;
@@ -346,50 +384,6 @@ export default function RoomPage({
           />
         );
       })()}
-
-      {/* 진행 중인 오퍼 (내가 아닌 경우) */}
-      {offer && !amTarget && !isMyTurn && (
-        <div className="bg-card-bg rounded-xl p-4 text-center">
-          <p className="text-sm text-foreground/70">
-            <span className="font-bold text-foreground">
-              {gameState.players.find((p) => p.id === offer.currentSenderId)?.name}
-            </span>
-            이(가){' '}
-            <span className="font-bold text-foreground">
-              {gameState.players.find((p) => p.id === offer.targetPlayerId)?.name}
-            </span>
-            에게 카드를 보냈습니다
-          </p>
-          <div className="flex items-center justify-center gap-2 mt-2">
-            <CreatureIcon creature={offer.claim} size={24} />
-            <p className="text-lg">&ldquo;{CREATURE_LABELS[offer.claim]}이다!&rdquo;</p>
-          </div>
-          {offer.card && (
-            <div className="flex items-center justify-center gap-1 mt-1">
-              <CreatureIcon creature={offer.card.creature} size={16} />
-              <p className="text-xs text-success">(실제: {CREATURE_LABELS[offer.card.creature]})</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Game log */}
-      <GameLog logs={logs} players={gameState.players} />
-
-      {/* Step 2: 카드 선택 */}
-      {isMyTurn && offerStep === 'card' && (
-        <p className="text-center text-warning text-sm font-bold animate-pulse">
-          🃏 보낼 카드를 선택하세요
-        </p>
-      )}
-      <PlayerHand
-        cards={gameState.myHand}
-        selectedCardId={selectedCardId}
-        onSelectCard={isMyTurn && offerStep === 'card' ? handleSelectCard : () => {}}
-        disabled={!isMyTurn || offerStep !== 'card'}
-      />
-
-      {/* 카드 받기 모달 (아직 peek 안 한 상태) */}
       {amTarget && gameState.phase === 'responding' && !offer?.peekedBy && (
         <ReceiveCardModal
           claim={offer!.claim}
@@ -400,8 +394,6 @@ export default function RoomPage({
           onPeek={handlePeek}
         />
       )}
-
-      {/* 넘기기 모달 (peek 완료 후 — 서버가 peekedBy 세팅 & 카드 공개) */}
       {offer?.peekedBy === myId && offer?.card && (
         <PassCardModal
           card={offer.card}

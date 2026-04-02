@@ -27,3 +27,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+.canvas-container canvas {
+  touch-action: none;
+}
