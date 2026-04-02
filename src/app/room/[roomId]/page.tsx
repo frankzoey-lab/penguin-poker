@@ -19,7 +19,7 @@ import { getPlayerColor } from '@/lib/playerColors';
 import ReceiveCardModal from '@/components/ReceiveCardModal';
 import PassCardModal from '@/components/PassCardModal';
 import ClaimModal from '@/components/ClaimModal';
-import ResolveModal from '@/components/ResolveModal';
+// ResolveModal은 3D ResolveAnimation3D로 대체
 import CreatureIcon from '@/components/CreatureIcon';
 import dynamic from 'next/dynamic';
 
@@ -258,6 +258,8 @@ export default function RoomPage({
         selectedCardId={selectedCardId}
         onSelectTarget={handleSelectTarget}
         onSelectCard={handleSelectCard}
+        resolveResult={resolveResult}
+        onResolveComplete={() => setResolveResult(null)}
       />
 
       {/* 내 차례 / 카드 왔어요 배너 */}
@@ -366,13 +368,7 @@ export default function RoomPage({
 
       {/* HTML 모달들 (3D 위에 오버레이) */}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
-      {resolveResult && (
-        <ResolveModal
-          result={resolveResult}
-          myId={myId}
-          onClose={() => setResolveResult(null)}
-        />
-      )}
+      {/* ResolveResult는 3D 씬 내부에서 카드 뒤집기 애니메이션으로 표시 */}
       {isMyTurn && offerStep === 'claim' && selectedCardId !== null && (() => {
         const card = gameState.myHand.find(c => c.id === selectedCardId);
         if (!card) return null;

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ClientGameState, CreatureType, Card as CardType } from '@/game/types';
+import { ClientGameState, CreatureType, Card as CardType, ResolveResult } from '@/game/types';
 import { getSeatPositions } from '@/lib/seatLayout';
 import { getPlayerColor } from '@/lib/playerColors';
 import Lights from './Lights';
@@ -10,6 +10,7 @@ import PokerTable from './PokerTable';
 import PlayerSeat3D from './PlayerSeat3D';
 import MyHand3D from './MyHand3D';
 import CardAnimation from './CardAnimation';
+import ResolveAnimation3D from './ResolveAnimation3D';
 
 type OfferStep = 'target' | 'card' | 'claim' | null;
 
@@ -22,6 +23,8 @@ interface GameScene3DProps {
   selectedCardId: number | null;
   onSelectTarget: (playerId: string) => void;
   onSelectCard: (cardId: number) => void;
+  resolveResult: ResolveResult | null;
+  onResolveComplete: () => void;
 }
 
 export default function GameScene3D({
@@ -33,6 +36,8 @@ export default function GameScene3D({
   selectedCardId,
   onSelectTarget,
   onSelectCard,
+  resolveResult,
+  onResolveComplete,
 }: GameScene3DProps) {
   const myIndex = gameState.players.findIndex((p) => p.id === myId);
   const seats = getSeatPositions(gameState.players.length, myIndex);
@@ -76,6 +81,15 @@ export default function GameScene3D({
             offer={offer}
             players={gameState.players}
             myId={myId}
+          />
+        )}
+
+        {/* 리졸브 애니메이션 (카드 뒤집기) */}
+        {resolveResult && (
+          <ResolveAnimation3D
+            result={resolveResult}
+            myId={myId}
+            onComplete={onResolveComplete}
           />
         )}
 
