@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ClientGameState, CreatureType, Card as CardType } from '@/game/types';
 import { getSeatPositions } from '@/lib/seatLayout';
@@ -47,6 +48,7 @@ export default function GameScene3D({
       >
         <Lights />
         <PokerTable />
+        <Suspense fallback={null}>
 
         {/* 플레이어 좌석 */}
         {gameState.players.map((player, i) => (
@@ -84,6 +86,7 @@ export default function GameScene3D({
           onSelectCard={isMyTurn && offerStep === 'card' ? onSelectCard : undefined}
           disabled={!isMyTurn || offerStep !== 'card'}
         />
+        </Suspense>
       </Canvas>
     </div>
   );
